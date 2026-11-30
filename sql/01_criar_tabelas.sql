@@ -15,3 +15,112 @@ CREATE DATABASE chatcpf
 
 -- Passa a trabalhar dentro do nosso banco.
 USE chatcpf;
+
+-- Usuários no sistema (requisito 1.1).
+CREATE TABLE usuario (
+  cpf CHAR(11) PRIMARY KEY,
+  nome VARCHAR(100) NOT NULL,
+  email VARCHAR(120) NOT NULL UNIQUE,
+  data_cadastro DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  situacao VARCHAR(10) NOT NULL DEFAULT 'ativo'
+);
+
+-- Administradores do sistema (requisito 1.1).
+CREATE TABLE administrador (
+  cpf_administrador CHAR(11) PRIMARY KEY,
+  cargo VARCHAR(60),
+  CONSTRAINT fk_administrador_usuario
+    FOREIGN KEY (cpf_administrador) REFERENCES usuario(cpf)
+);
+
+-- Grupos de conversa (requisito 1.2).
+CREATE TABLE grupo (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nome VARCHAR(80) NOT NULL,
+  cpf_criador CHAR(11) NOT NULL,
+  data_criacao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  -- Todo grupo nasce ativo. O administrador pode desativá-lo depois, requisito (1.12).
+  situacao VARCHAR(10) NOT NULL DEFAULT 'ativo',
+  -- Garante que o criador é um usuário de verdade, requisito (1.7).
+  CONSTRAINT fk_grupo_criador
+    FOREIGN KEY (cpf_criador) REFERENCES usuario(cpf)
+);
+
+-- Usuários incluídos em grupos (requisito 1.3).
+CREATE TABLE participacao (
+  id_grupo INT NOT NULL,
+  cpf_usuario CHAR(11) NOT NULL,
+  data_entrada DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id_grupo, cpf_usuario),
+  CONSTRAINT fk_participacao_grupo
+    FOREIGN KEY (id_grupo) REFERENCES grupo(id),
+  CONSTRAINT fk_participacao_usuario
+    FOREIGN KEY (cpf_usuario) REFERENCES usuario(cpf)
+);
+
+-- Mensagens enviadas pelos usuários (requisitos 1.4 e 1.5).
+CREATE TABLE mensagem (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  texto TEXT NOT NULL,
+  data_envio DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  data_edicao DATETIME DEFAULT NULL,
+  cpf_remetente CHAR(11) NOT NULL,
+  CONSTRAINT fk_mensagem_remetente
+    FOREIGN KEY (cpf_remetente) REFERENCES usuario(cpf)
+);
+
+-- Destinos de cada mensagem, que podem ser vários usuários ou grupos (requisito 1.9).
+CREATE TABLE entrega (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  id_mensagem INT NOT NULL,
+  cpf_destinatario CHAR(11),
+  id_grupo INT,
+  CONSTRAINT fk_entrega_mensagem
+    FOREIGN KEY (id_mensagem) REFERENCES mensagem(id)
+    ON DELETE CASCADE,
+  CONSTRAINT fk_entrega_destinatario
+    FOREIGN KEY (cpf_destinatario) REFERENCES usuario(cpf),
+  CONSTRAINT fk_entrega_grupo
+    FOREIGN KEY (id_grupo) REFERENCES grupo(id)
+);
+
+-- Mensagens que cada usuário excluiu da própria caixa (requisito 1.8).
+CREATE TABLE mensagem_excluida (
+  id_mensagem INT NOT NULL,
+  cpf_usuario CHAR(11) NOT NULL,
+  data_exclusao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id_mensagem, cpf_usuario),
+  CONSTRAINT fk_excluida_mensagem
+    FOREIGN KEY (id_mensagem) REFERENCES mensagem(id)
+    ON DELETE CASCADE,
+  CONSTRAINT fk_excluida_usuario
+    FOREIGN KEY (cpf_usuario) REFERENCES usuario(cpf)
+);
+
+-- Amizades entre usuários (consulta 2.2).
+CREATE TABLE amizade (
+  cpf_solicitante CHAR(11) NOT NULL,
+  cpf_solicitado CHAR(11) NOT NULL,
+  data_amizade DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (cpf_solicitante, cpf_solicitado),
+  CONSTRAINT fk_amizade_solicitante
+    FOREIGN KEY (cpf_solicitante) REFERENCES usuario(cpf),
+  CONSTRAINT fk_amizade_solicitado
+    FOREIGN KEY (cpf_solicitado) REFERENCES usuario(cpf)
+);
+
+-- Denúncias feitas nos grupos (requisito 1.6).
+CREATE TABLE denuncia (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  cpf_denunciante CHAR(11) NOT NULL,
+  cpf_denunciado CHAR(11) NOT NULL,
+  id_grupo INT NOT NULL,
+  motivo VARCHAR(100) NOT NULL,
+  data_denuncia DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_denuncia_denunciante
+    FOREIGN KEY (cpf_denunciante) REFERENCES usuario(cpf),
+  CONSTRAINT fk_denuncia_denunciado
+    FOREIGN KEY (cpf_denunciado) REFERENCES usuario(cpf),
+  CONSTRAINT fk_denuncia_grupo
+    FOREIGN KEY (id_grupo) REFERENCES grupo(id)
+);
