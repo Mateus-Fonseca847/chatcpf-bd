@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagrama DER ChatCPF</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <div>
+      <h1>Diagrama DER</h1>
+      <p>ChatCPF, Banco de Dados</p>
+    </div>
+  </div>
+
+  <div class="tools">
+    <button id="btnAdd" class="btn primary" type="button">+ Entidade</button>
+    <button id="btnLink" class="btn toggle" type="button" aria-pressed="false" title="Atalho: L">Ligar</button>
+
+    <span class="sep" aria-hidden="true"></span>
+
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button id="zOut" class="btn icon" type="button" aria-label="Diminuir zoom">−</button>
+      <button id="zFit" class="btn zlabel" type="button" title="Ajustar à tela"><span id="zVal">100%</span></button>
+      <button id="zIn" class="btn icon" type="button" aria-label="Aumentar zoom">+</button>
+    </div>
+    <button id="btnOrg" class="btn" type="button">Organizar</button>
+    <button id="btnFs" class="btn" type="button" title="Atalho: F">Tela cheia</button>
+
+    <span class="sep" aria-hidden="true"></span>
+
+    <button id="btnPng" class="btn accent" type="button">Exportar PNG</button>
+    <button id="btnSave" class="btn" type="button">Salvar arquivo</button>
+    <button id="btnOpen" class="btn" type="button">Abrir arquivo</button>
+    <button id="btnReset" class="btn" type="button">Exemplo inicial</button>
+    <span id="status" class="status" aria-live="polite"></span>
+  </div>
+</header>
+
+<main class="stage">
+  <div class="canvas-wrap">
+    <div id="banner" class="banner" hidden></div>
+    <div id="scroller" class="scroller">
+      <div id="sizer">
+        <div id="world">
+          <svg id="links" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside id="panel" class="panel" aria-label="Propriedades"></aside>
+</main>
+
+<div id="fsbar" class="fsbar" role="toolbar" aria-label="Controles da tela cheia">
+  <button id="fsOut" class="btn icon" type="button" aria-label="Diminuir zoom">−</button>
+  <button id="fsFit" class="btn zlabel" type="button" title="Ajustar à tela"><span id="fsVal">100%</span></button>
+  <button id="fsIn" class="btn icon" type="button" aria-label="Aumentar zoom">+</button>
+  <button id="fsExit" class="btn" type="button" title="Atalho: F ou Esc">Sair da tela cheia</button>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<input type="file" id="file" accept="application/json,.json" hidden>
+
+<script src="app.js"></script>
+</body>
+</html>
