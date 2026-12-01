@@ -48,7 +48,14 @@ CREATE TABLE usuario (
   nome VARCHAR(100) NOT NULL,
   email VARCHAR(120) NOT NULL UNIQUE,
   data_cadastro DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  situacao VARCHAR(10) NOT NULL DEFAULT 'ativo'
+  situacao VARCHAR(10) NOT NULL DEFAULT 'ativo',
+  -- Define que o CPF tem exatamente 11 NUMEROS, sem letras, simbolos ou pontuaçoes.
+  CONSTRAINT chk_usuario_cpf 
+    CHECK (cpf REGEXP '^[0-9]{11}$'),
+  -- A situação só aceita os dois valores previstos (requisito 1.12).
+  CONSTRAINT chk_usuario_situacao 
+    CHECK (situacao IN ('ativo', 'desativado'))
+
 );
 
 -- Administradores do sistema (requisito 1.1).
@@ -69,7 +76,10 @@ CREATE TABLE grupo (
   situacao VARCHAR(10) NOT NULL DEFAULT 'ativo',
   -- Garante que o criador é um usuário de verdade, requisito (1.7).
   CONSTRAINT fk_grupo_criador
-    FOREIGN KEY (cpf_criador) REFERENCES usuario(cpf)
+    FOREIGN KEY (cpf_criador) REFERENCES usuario(cpf),
+   -- A situação só aceita os dois valores previstos (requisito 1.12).
+  CONSTRAINT chk_grupo_situacao 
+    CHECK (situacao IN ('ativo', 'desativado'))
 );
 
 -- Usuários incluídos em grupos (requisito 1.3).
@@ -107,7 +117,13 @@ CREATE TABLE entrega (
   CONSTRAINT fk_entrega_destinatario
     FOREIGN KEY (cpf_destinatario) REFERENCES usuario(cpf),
   CONSTRAINT fk_entrega_grupo
-    FOREIGN KEY (id_grupo) REFERENCES grupo(id)
+    FOREIGN KEY (id_grupo) REFERENCES grupo(id),
+  -- Esse OR define que cada entrega vai para um usuário OU para um grupo, nunca os dois e nunca nenhum.
+  CONSTRAINT chk_entrega_destino CHECK (
+    (cpf_destinatario IS NOT NULL AND id_grupo IS NULL)
+    OR
+    (cpf_destinatario IS NULL AND id_grupo IS NOT NULL)
+  )
 );
 
 -- Mensagens que cada usuário excluiu da própria caixa (requisito 1.8).
@@ -132,7 +148,10 @@ CREATE TABLE amizade (
   CONSTRAINT fk_amizade_solicitante
     FOREIGN KEY (cpf_solicitante) REFERENCES usuario(cpf),
   CONSTRAINT fk_amizade_solicitado
-    FOREIGN KEY (cpf_solicitado) REFERENCES usuario(cpf)
+    FOREIGN KEY (cpf_solicitado) REFERENCES usuario(cpf),
+  -- Não deixa ninguem ser amigo de si mesmo.
+  CONSTRAINT chk_amizade_diferentes 
+    CHECK (cpf_solicitante <> cpf_solicitado)
 );
 
 -- Denúncias feitas nos grupos (requisito 1.6).
@@ -148,5 +167,8 @@ CREATE TABLE denuncia (
   CONSTRAINT fk_denuncia_denunciado
     FOREIGN KEY (cpf_denunciado) REFERENCES usuario(cpf),
   CONSTRAINT fk_denuncia_grupo
-    FOREIGN KEY (id_grupo) REFERENCES grupo(id)
+    FOREIGN KEY (id_grupo) REFERENCES grupo(id),
+  -- Ninguém denuncia a si mesmo.
+  CONSTRAINT chk_denuncia_diferentes 
+    CHECK (cpf_denunciante <> cpf_denunciado)
 );
