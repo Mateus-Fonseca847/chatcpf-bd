@@ -53,18 +53,36 @@
   /* ---------- Dados iniciais ---------- */
   function A(n, t, pk, fk) { return { n: n, t: t, pk: !!pk, fk: !!fk }; }
   function defaultState() {
+    // Modelo final do projeto: 9 entidades e 15 ligações (uma para cada chave estrangeira).
     var ents = [
-      { id: 'e1', name: 'Administrador', color: '#7c3aed', x: 50, y: 50, attrs: [A('cpf', 'CHAR(11)', 1, 1), A('cargo', 'VARCHAR(60)')] },
-      { id: 'e2', name: 'Usuário', color: '#2563eb', x: 420, y: 50, attrs: [A('cpf', 'CHAR(11)', 1), A('nome', 'VARCHAR(100)'), A('email', 'VARCHAR(120)'), A('data_cadastro', 'DATETIME'), A('situacao', 'VARCHAR(10)')] },
-      { id: 'e3', name: 'Participação', color: '#0891b2', x: 790, y: 50, attrs: [A('id_grupo', 'INT', 1, 1), A('cpf_usuario', 'CHAR(11)', 1, 1), A('data_entrada', 'DATETIME')] },
-      { id: 'e4', name: 'Grupo', color: '#059669', x: 1160, y: 50, attrs: [A('id', 'INT', 1), A('nome', 'VARCHAR(80)'), A('cpf_criador', 'CHAR(11)', 0, 1), A('data_criacao', 'DATETIME'), A('situacao', 'VARCHAR(10)')] },
-      { id: 'e5', name: 'Mensagem', color: '#ea580c', x: 50, y: 380, attrs: [A('id', 'INT', 1), A('texto', 'TEXT'), A('data_envio', 'DATETIME'), A('data_edicao', 'DATETIME'), A('cpf_remetente', 'CHAR(11)', 0, 1)] },
-      { id: 'e6', name: 'Amizade', color: '#0d9488', x: 420, y: 400, attrs: [A('cpf_usuario_a', 'CHAR(11)', 1, 1), A('cpf_usuario_b', 'CHAR(11)', 1, 1), A('data_amizade', 'DATETIME')] },
-      { id: 'e7', name: 'Entrega', color: '#db2777', x: 790, y: 380, attrs: [A('id', 'INT', 1), A('id_mensagem', 'INT', 0, 1), A('cpf_destinatario', 'CHAR(11)', 0, 1), A('id_grupo', 'INT', 0, 1)] },
-      { id: 'e8', name: 'Denúncia', color: '#dc2626', x: 1160, y: 380, attrs: [A('id', 'INT', 1), A('cpf_denunciante', 'CHAR(11)', 0, 1), A('id_grupo', 'INT', 0, 1), A('motivo', 'VARCHAR(100)'), A('data_denuncia', 'DATETIME')] },
-      { id: 'e9', name: 'Mensagem Excluída', color: '#ca8a04', x: 50, y: 700, attrs: [A('id_mensagem', 'INT', 1, 1), A('cpf_usuario', 'CHAR(11)', 1, 1), A('data_exclusao', 'DATETIME')] }
+      { id: 'e7', name: "Entrega", color: '#db2777', x: 60, y: 40, attrs: [A("id", "INT", 1), A("id_mensagem", "INT", 0, 1), A("cpf_destinatario", "CHAR(11)", 0, 1), A("id_grupo", "INT", 0, 1)] },
+      { id: 'e4', name: "Grupo", color: '#059669', x: 1560, y: 40, attrs: [A("id", "INT", 1), A("nome", "VARCHAR(80)"), A("cpf_criador", "CHAR(11)", 0, 1), A("data_criacao", "DATETIME"), A("situacao", "VARCHAR(10)")] },
+      { id: 'e9', name: "Mensagem Excluída", color: '#ca8a04', x: 310, y: 430, attrs: [A("id_mensagem", "INT", 1, 1), A("cpf_usuario", "CHAR(11)", 1, 1), A("data_exclusao", "DATETIME")] },
+      { id: 'e2', name: "Usuário", color: '#2563eb', x: 890, y: 430, attrs: [A("cpf", "CHAR(11)", 1), A("nome", "VARCHAR(100)"), A("email", "VARCHAR(120)"), A("senha_hash", "VARCHAR(255)"), A("data_cadastro", "DATETIME"), A("situacao", "VARCHAR(10)")] },
+      { id: 'e8', name: "Denúncia", color: '#dc2626', x: 1360, y: 420, attrs: [A("id", "INT", 1), A("cpf_denunciante", "CHAR(11)", 0, 1), A("id_grupo", "INT", 0, 1), A("motivo", "VARCHAR(100)"), A("data_denuncia", "DATETIME"), A("cpf_denunciado", "CHAR(11)", 0, 1)] },
+      { id: 'e5', name: "Mensagem", color: '#ea580c', x: 40, y: 830, attrs: [A("id", "INT", 1), A("texto", "TEXT"), A("data_envio", "DATETIME"), A("data_edicao", "DATETIME"), A("cpf_remetente", "CHAR(11)", 0, 1)] },
+      { id: 'e6', name: "Amizade", color: '#0d9488', x: 690, y: 830, attrs: [A("cpf_solicitante", "CHAR(11)", 1, 1), A("cpf_solicitado", "CHAR(11)", 1, 1), A("data_amizade", "DATETIME")] },
+      { id: 'e1', name: "Administrador", color: '#7c3aed', x: 1120, y: 830, attrs: [A("cpf_administrador", "CHAR(11)", 1, 1), A("cargo", "VARCHAR(60)")] },
+      { id: 'e3', name: "Participação", color: '#0891b2', x: 1620, y: 850, attrs: [A("id_grupo", "INT", 1, 1), A("cpf_usuario", "CHAR(11)", 1, 1), A("data_entrada", "DATETIME")] }
     ];
-    return { seq: 9, entities: ents, rels: [] };
+    var rels = [
+      { id: 'r10', a: 'e7', b: 'e4', ca: 'N', cb: '0..1', label: "recebe" },
+      { id: 'r11', a: 'e7', b: 'e2', ca: 'N', cb: '0..1', label: "recebe" },
+      { id: 'r12', a: 'e7', b: 'e5', ca: 'N', cb: '1', label: "gera" },
+      { id: 'r13', a: 'e9', b: 'e2', ca: 'N', cb: '1', label: "exclui" },
+      { id: 'r14', a: 'e9', b: 'e5', ca: '0..N', cb: '1', label: "é removida" },
+      { id: 'r15', a: 'e2', b: 'e5', ca: '1', cb: 'N', label: "envia" },
+      { id: 'r16', a: 'e2', b: 'e4', ca: '1', cb: 'N', label: "cria" },
+      { id: 'r17', a: 'e4', b: 'e8', ca: '1', cb: 'N', label: "recebe" },
+      { id: 'r18', a: 'e2', b: 'e8', ca: '1', cb: 'N', label: "denuncia" },
+      { id: 'r19', a: 'e2', b: 'e8', ca: '1', cb: 'N', label: "sofre" },
+      { id: 'r20', a: 'e4', b: 'e3', ca: '1', cb: 'N', label: "reúne" },
+      { id: 'r21', a: 'e2', b: 'e3', ca: '1', cb: 'N', label: "participa" },
+      { id: 'r22', a: 'e2', b: 'e1', ca: '1', cb: '0..1', label: "é" },
+      { id: 'r23', a: 'e2', b: 'e6', ca: '1', cb: 'N', label: "solicita" },
+      { id: 'r24', a: 'e2', b: 'e6', ca: '1', cb: 'N', label: "aceita" }
+    ];
+    return { seq: 40, entities: ents, rels: rels };
   }
 
   function normalize(o) {
@@ -839,7 +857,7 @@
   $('#btnReset').addEventListener('click', function () {
     snapshot(); state = defaultState(); sel = null; pending = null;
     rebuildAll(true); fit(); queueSave();
-    toast('Exemplo inicial restaurado. Suas ligações foram removidas.', 'Desfazer', undo);
+    toast('Modelo do projeto restaurado.', 'Desfazer', undo);
   });
 
   document.addEventListener('keydown', function (ev) {
