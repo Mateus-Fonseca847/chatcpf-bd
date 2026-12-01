@@ -1,0 +1,24 @@
+{
+  "name": "chatcpf",
+  "version": "1.0.0",
+  "description": "Aplicativo de mensagens com uma conta por CPF, trabalho de Banco de Dados",
+  "private": true,
+  "type": "module",
+  "main": "src/servidor.js",
+  "scripts": {
+    "start": "node --env-file=.env src/servidor.js",
+    "dev": "node --watch --env-file=.env src/servidor.js",
+    "hash-senha": "node src/scripts/gerar-hash.js",
+    "criar-admin": "node --env-file=.env src/scripts/criar-admin.js"
+  },
+  "engines": {
+    "node": ">=20.6"
+  },
+  "author": "Mateus de Souza Fonseca",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "mysql2": "^3.26.0"
+  }
+}
