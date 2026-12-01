@@ -47,6 +47,9 @@ CREATE TABLE usuario (
   cpf CHAR(11) PRIMARY KEY,
   nome VARCHAR(100) NOT NULL,
   email VARCHAR(120) NOT NULL UNIQUE,
+  -- Senha guardada como hash, nunca o texto original.
+  -- O hash é gerado pelo programa e tem o formato salt:hash, por isso cabe em 255 caracteres.
+  senha_hash VARCHAR(255) NOT NULL,
   data_cadastro DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   situacao VARCHAR(10) NOT NULL DEFAULT 'ativo',
   -- Define que o CPF tem exatamente 11 NUMEROS, sem letras, simbolos ou pontuaçoes.
