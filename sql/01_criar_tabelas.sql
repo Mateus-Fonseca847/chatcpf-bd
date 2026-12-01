@@ -1,6 +1,32 @@
 /*
 TRABALHO BANCO DE DADOS 26/2
 Mateus de Souza Fonseca
+
+Objetivo desse arquivo:
+Criar o banco chatcpf e todas as tabelas do sistema de mensagens, com as chaves primárias e estrangeiras que garantem a integridade dos dados.
+
+Como executar:
+mysql -u root -p --commands -e "source sql/01_criar_tabelas.sql"
+
+DECISÕES DE MODELAGEM:
+
+- CPF como chave primária do usuário. O CPF garante uma única conta por pessoa, objetivo central do sistema. É guardado como CHAR(11) porque um CPF pode começar com zero e se fosse um INT, esse zero sumiria.
+
+- E-mail como UNIQUE. Evita problemas básicos de cadastro e contas paralelas de um mesmo usuario.
+
+- Administrador como papel de um usuário, é um usuário comum com uma linha a mais na tabela administrador, ligadas pelo mesmo CPF.
+
+- Nada é apagado, pra preservar mensagens e denúncias antigas, apenas desativado.
+
+- Mensagem e entrega estão separadas. O texto da mensagem fica guardado uma única vez na tabela mensagem. Cada destino vira uma linha em entrega, o que permite enviar a mesma mensagem para vários grupos sem ter que escrever varias vezes o mesmo texto. Cada entrega aponta para um usuário OU para um grupo, por isso cpf_destinatario e id_grupo aceitam NULL.
+
+- Data de edição opcional. data_edicao fica NULL até a primeira edioção.
+
+- Exclusão individual de mensagens. Excluir a linha da mensagem não é o certo, porque apagaria para todos. Em vez disso,  escolhi que cada exclusão fosse registrada em mensagem_excluida, e a mensagem some apenas da caixa de quem excluiu.
+
+- ON DELETE CASCADE apenas nas ligações com mensagem. Quando todos os envolvidos excluírem uma mensagem, ela é apagada de vez. O CASCADE em entrega e mensagem_excluida faz as linhas ligadas a ela sumirem junto.
+
+- Dois papéis para o mesmo usuário (amizade e denuncia). Na amizade, um usuário solicita e o outro é adicionado. Na denúncia, um usuário denuncia e o outro é denunciado. Por isso essas tabelas têm duas chaves estrangeiras apontando para usuario.
 */
 
 -- Remove o banco de dados antigo pro script sempre partir do 0
